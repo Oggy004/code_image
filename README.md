@@ -125,3 +125,4 @@ Instead of simply displaying an image, it uses ASCII characters, animation, and 
 
 No license has been specified for this project yet.
 # image_code
+# code_image
