@@ -12,6 +12,7 @@
       const uploadedData = JSON.parse(saved);
       if (uploadedData?.userUploaded && Array.isArray(uploadedData.cells)) {
         window.PORTRAIT_DATA = uploadedData;
+        document.body.classList.add('has-photo');
         status.textContent = shouldRecord ? 'Making your video…' : 'Photo ready. Upload another to make a new video.';
       }
     } catch {
