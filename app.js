@@ -131,7 +131,6 @@
       await ffmpeg.load({
         coreURL: new URL('ffmpeg-core.js', base).href,
         wasmURL: new URL('ffmpeg-core.wasm', base).href,
-        classWorkerURL: new URL('814.ffmpeg.js', base).href,
       });
       const inputName = mimeType.startsWith('video/mp4') ? 'input.mp4' : 'input.webm';
       await ffmpeg.writeFile(inputName, new Uint8Array(await video.arrayBuffer()));
