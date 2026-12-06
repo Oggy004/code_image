@@ -116,39 +116,23 @@
 
   async function convertToMp4(video, mimeType) {
     if (!window.FFmpegWASM) {
-      for (const cdn of ['https://cdn.jsdelivr.net/npm/', 'https://unpkg.com/']) {
-        try {
-          await new Promise((resolve, reject) => {
-            const script = document.createElement('script');
-            script.src = `${cdn}@ffmpeg/ffmpeg@0.12.10/dist/umd/ffmpeg.js`;
-            script.onload = resolve;
-            script.onerror = reject;
-            document.head.append(script);
-          });
-          if (window.FFmpegWASM) break;
-        } catch {}
-      }
-      if (!window.FFmpegWASM) throw new Error('Could not load MP4 encoder.');
+      await new Promise((resolve, reject) => {
+        const script = document.createElement('script');
+        script.src = 'vendor/ffmpeg/ffmpeg.js';
+        script.onload = resolve;
+        script.onerror = reject;
+        document.head.append(script);
+      });
     }
 
-    const fetchBlobUrl = async (path, type) => {
-      for (const cdn of ['https://cdn.jsdelivr.net/npm/', 'https://unpkg.com/']) {
-        try {
-          const response = await fetch(`${cdn}${path}`);
-          if (!response.ok) continue;
-          return URL.createObjectURL(new Blob([await response.arrayBuffer()], { type }));
-        } catch {}
-      }
-      throw new Error('Could not load MP4 encoder from available CDNs.');
-    };
-    const urls = await Promise.all([
-      fetchBlobUrl('@ffmpeg/core@0.12.10/dist/umd/ffmpeg-core.js', 'text/javascript'),
-      fetchBlobUrl('@ffmpeg/core@0.12.10/dist/umd/ffmpeg-core.wasm', 'application/wasm'),
-      fetchBlobUrl('@ffmpeg/ffmpeg@0.12.10/dist/umd/814.ffmpeg.js', 'text/javascript'),
-    ]);
     const ffmpeg = new window.FFmpegWASM.FFmpeg();
+    const base = new URL('vendor/ffmpeg/', location.href);
     try {
-      await ffmpeg.load({ coreURL: urls[0], wasmURL: urls[1], classWorkerURL: urls[2] });
+      await ffmpeg.load({
+        coreURL: new URL('ffmpeg-core.js', base).href,
+        wasmURL: new URL('ffmpeg-core.wasm', base).href,
+        classWorkerURL: new URL('814.ffmpeg.js', base).href,
+      });
       const inputName = mimeType.startsWith('video/mp4') ? 'input.mp4' : 'input.webm';
       await ffmpeg.writeFile(inputName, new Uint8Array(await video.arrayBuffer()));
       await ffmpeg.exec([
@@ -158,10 +142,10 @@
         '-pix_fmt', 'yuv420p', '-tag:v', 'avc1', '-preset', 'ultrafast', '-crf', '24',
         '-threads', '1', '-movflags', '+faststart', 'output.mp4',
       ]);
-      return new Blob([await ffmpeg.readFile('output.mp4')], { type: 'video/mp4' });
+      const output = await ffmpeg.readFile('output.mp4');
+      return new Blob([output], { type: 'video/mp4' });
     } finally {
       ffmpeg.terminate();
-      urls.forEach(URL.revokeObjectURL);
     }
   }
 })();
