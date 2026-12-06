@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Living ASCII Portrait</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <canvas id="wallpaper" aria-label="Living ASCII Portrait Wallpaper"></canvas>
+  <main class="toolbar" aria-label="Portrait video controls">
+    <label class="upload-button" for="photo-upload">Upload photo</label>
+    <input id="photo-upload" type="file" accept="image/*" />
+    <span id="status" role="status" aria-live="polite">Upload a photo to make a video</span>
+    <a id="download" hidden>Download video</a>
+  </main>
+  <script src="portrait-data.js"></script>
+  <script src="app.js"></script>
+  <script src="wallpaper.js"></script>
+</body>
+</html>

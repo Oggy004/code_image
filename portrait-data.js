@@ -1,0 +1,1 @@
+﻿window.PORTRAIT_DATA = { cols: 220, rows: 92, srcW: 1024, srcH: 576, ramp: " .,:;-~=+*!?#%@08&$", faceCenter: [0.5, 0.5], eyes: { left: { cx: 0.45, cy: 0.5 }, right: { cx: 0.55, cy: 0.5 } }, cells: [] };
