@@ -239,6 +239,14 @@
     },
 
     update(elapsed) {
+      if (DATA.userUploaded) {
+        this.zoomProgress = 0;
+        this.scale = this.baseScale;
+        this.offsetX = this.baseOffsetX;
+        this.offsetY = this.baseOffsetY;
+        return;
+      }
+
       // Phase 2: Smooth cinematic face zoom from 7.0s to 10.4s
       const zp = smootherstep(REVEAL_END, ZOOM_END, elapsed);
       this.zoomProgress = zp;

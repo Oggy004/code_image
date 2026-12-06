@@ -116,25 +116,35 @@
 
   async function convertToMp4(video, mimeType) {
     if (!window.FFmpegWASM) {
-      await new Promise((resolve, reject) => {
-        const script = document.createElement('script');
-        script.src = 'https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/umd/ffmpeg.js';
-        script.onload = resolve;
-        script.onerror = reject;
-        document.head.append(script);
-      });
+      for (const cdn of ['https://cdn.jsdelivr.net/npm/', 'https://unpkg.com/']) {
+        try {
+          await new Promise((resolve, reject) => {
+            const script = document.createElement('script');
+            script.src = `${cdn}@ffmpeg/ffmpeg@0.12.10/dist/umd/ffmpeg.js`;
+            script.onload = resolve;
+            script.onerror = reject;
+            document.head.append(script);
+          });
+          if (window.FFmpegWASM) break;
+        } catch {}
+      }
+      if (!window.FFmpegWASM) throw new Error('Could not load MP4 encoder.');
     }
 
-    const fetchBlobUrl = async (url, type) => {
-      const response = await fetch(url);
-      if (!response.ok) throw new Error('Could not load MP4 encoder.');
-      return URL.createObjectURL(new Blob([await response.arrayBuffer()], { type }));
+    const fetchBlobUrl = async (path, type) => {
+      for (const cdn of ['https://cdn.jsdelivr.net/npm/', 'https://unpkg.com/']) {
+        try {
+          const response = await fetch(`${cdn}${path}`);
+          if (!response.ok) continue;
+          return URL.createObjectURL(new Blob([await response.arrayBuffer()], { type }));
+        } catch {}
+      }
+      throw new Error('Could not load MP4 encoder from available CDNs.');
     };
-    const core = 'https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/umd';
     const urls = await Promise.all([
-      fetchBlobUrl(`${core}/ffmpeg-core.js`, 'text/javascript'),
-      fetchBlobUrl(`${core}/ffmpeg-core.wasm`, 'application/wasm'),
-      fetchBlobUrl('https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/umd/814.ffmpeg.js', 'text/javascript'),
+      fetchBlobUrl('@ffmpeg/core@0.12.10/dist/umd/ffmpeg-core.js', 'text/javascript'),
+      fetchBlobUrl('@ffmpeg/core@0.12.10/dist/umd/ffmpeg-core.wasm', 'application/wasm'),
+      fetchBlobUrl('@ffmpeg/ffmpeg@0.12.10/dist/umd/814.ffmpeg.js', 'text/javascript'),
     ]);
     const ffmpeg = new window.FFmpegWASM.FFmpeg();
     try {
