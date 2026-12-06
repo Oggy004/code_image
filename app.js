@@ -33,7 +33,13 @@
     const image = new Image();
     image.onload = () => {
       try {
-        const { cols, rows, srcW, srcH, ramp } = window.PORTRAIT_DATA;
+        const base = window.PORTRAIT_DATA;
+        const aspect = image.width / image.height;
+        const srcW = Math.round(aspect >= 1 ? 1024 : 1024 * aspect);
+        const srcH = Math.round(aspect >= 1 ? 1024 / aspect : 1024);
+        const cols = Math.max(1, Math.round(base.cols * srcW / base.srcW));
+        const rows = Math.max(1, Math.round(base.rows * srcH / base.srcH));
+        const { ramp } = base;
         const source = document.createElement('canvas');
         source.width = srcW;
         source.height = srcH;

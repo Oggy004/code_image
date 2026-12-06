@@ -1127,9 +1127,27 @@
       const mimeType = ['video/mp4;codecs=avc1.42E01E', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm']
         .find((type) => MediaRecorder.isTypeSupported(type));
       if (!mimeType) throw new Error('Video recording is not supported in this browser.');
-      const stream = canvas.captureStream(30);
+      const aspect = SRC_W / SRC_H;
+      const videoCanvas = document.createElement('canvas');
+      videoCanvas.width = aspect >= 1 ? 1280 : Math.round(1280 * aspect);
+      videoCanvas.height = aspect >= 1 ? Math.round(1280 / aspect) : 1280;
+      const videoContext = videoCanvas.getContext('2d');
+      const stream = videoCanvas.captureStream(30);
       const recorder = new MediaRecorder(stream, { mimeType });
       const chunks = [];
+      const copyFrame = () => {
+        const viewAspect = canvas.width / canvas.height;
+        let sx = 0, sy = 0, sw = canvas.width, sh = canvas.height;
+        if (viewAspect > aspect) {
+          sw = canvas.height * aspect;
+          sx = (canvas.width - sw) / 2;
+        } else {
+          sh = canvas.width / aspect;
+          sy = (canvas.height - sh) / 2;
+        }
+        videoContext.drawImage(canvas, sx, sy, sw, sh, 0, 0, videoCanvas.width, videoCanvas.height);
+        if (recorder.state === 'recording') requestAnimationFrame(copyFrame);
+      };
       recorder.ondataavailable = (event) => { if (event.data.size) chunks.push(event.data); };
       recorder.onstop = () => {
         stream.getTracks().forEach((track) => track.stop());
@@ -1138,6 +1156,7 @@
         }));
       };
       recorder.start();
+      copyFrame();
       window.setTimeout(() => recorder.stop(), 12000);
     } catch (error) {
       window.dispatchEvent(new CustomEvent('portrait-video-error', { detail: error.message }));

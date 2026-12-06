@@ -37,6 +37,8 @@ html, body {
   border: 1px solid #ffffff24;
   border-radius: 18px;
   background: #111e;
+  box-shadow: 0 18px 60px #0009;
+  backdrop-filter: blur(14px);
   color: #fff;
   font: 14px system-ui, sans-serif;
   text-align: center;
@@ -65,7 +67,10 @@ body.has-photo .toolbar {
   cursor: pointer;
   text-decoration: none;
   white-space: nowrap;
+  transition: transform 160ms ease, background-color 160ms ease;
 }
+
+.upload-button:hover, #download:hover { background: #e7f4ff; transform: translateY(-1px); }
 
 body:not(.has-photo) .upload-button {
   padding: 12px 22px;
